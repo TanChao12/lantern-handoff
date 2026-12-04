@@ -5,7 +5,7 @@ import jsQR from 'jsqr';
 import { PNG } from 'pngjs';
 import { canonicalStringify, buildEnvelope, encodeEnvelopeText } from '../src/domain/canonical';
 import { decodeEnvelope, encodeRevision } from '../src/transfer/codec';
-import { MAX_ENVELOPE_BYTES } from '../src/domain/schema';
+import { MAX_ENVELOPE_BYTES, RevisionSchema } from '../src/domain/schema';
 import { QR_OPTIONS } from '../src/transfer/qr';
 import { arbSnapshot, rev, snap } from './fixtures';
 
@@ -65,6 +65,20 @@ describe('envelope roundtrip & rejection (R4, R5)', () => {
       '',
     ];
     for (const c of cases) expect((await decodeEnvelope(c as string)).ok, String(c).slice(0, 60)).toBe(false);
+  });
+  it('GHSA-mrhx-c7xc-m3w5 regression: huge invalid arrays are rejected without exhausting memory', async () => {
+    const good = (await buildEnvelope(rev(T))) as unknown as Record<string, any>;
+    const huge = Array.from({ length: 200_000 }, () => 'not-a-uuid');
+    // Layer 1: byte bound rejects before JSON.parse.
+    const raw = JSON.stringify({ ...good, revision: { ...good.revision, parentIds: huge } });
+    const d = await decodeEnvelope(raw);
+    expect(d.ok).toBe(false);
+    if (!d.ok) expect(d.error).toMatch(/exceeds 900 bytes/);
+    // Layer 2: schema alone (patched Zod >= 4.6.6) fails fast and stays bounded.
+    const t0 = Date.now();
+    const r = RevisionSchema.safeParse({ ...good.revision, parentIds: huge });
+    expect(r.success).toBe(false);
+    expect(Date.now() - t0).toBeLessThan(5000);
   });
   it('rejects over-limit content at encode time without truncation', async () => {
     const r = { ...rev(T), snapshot: snap({ title: 'é'.repeat(80), description: '漢'.repeat(240), location: 'ü'.repeat(60) }) };

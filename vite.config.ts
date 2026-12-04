@@ -29,6 +29,14 @@ export default defineConfig({
       },
     }),
   ],
+  // Mirror of the production CSP in netlify.toml so E2E runs under the same policy.
+  preview: {
+    headers: {
+      'Content-Security-Policy':
+        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'none'",
+      'Permissions-Policy': 'camera=(self), microphone=(), geolocation=()',
+    },
+  },
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
