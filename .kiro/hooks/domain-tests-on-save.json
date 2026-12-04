@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run domain tests on core save",
+      "trigger": "PostFileSave",
+      "description": "When a file under src/domain, src/data or src/transfer is saved, run the Vitest unit and property suite and report the summary.",
+      "matcher": "src[\\\\/](domain|data|transfer)[\\\\/].*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run --reporter=dot 2>&1 | Select-Object -Last 6",
+        "timeout": 120
+      }
+    }
+  ]
+}

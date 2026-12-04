@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dev-dist/
+test-results/
+playwright-report/
+*.log
+.env
+.env.*
+.DS_Store
+*.tsbuildinfo
+release.log

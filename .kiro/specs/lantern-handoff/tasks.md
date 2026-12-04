@@ -1,0 +1,21 @@
+# Tasks — Lantern Handoff
+
+- [x] 1. Scaffold Vite + React + TS, PWA plugin, Vitest, Playwright (R8.1)
+- [x] 2. Domain schema with strict Zod validation (R1.1, R5.2)
+- [x] 3. Canonical serialization + SHA-256 digest (R4.1)
+  - [x] 3.1 Property: key-order invariance; parent order normalization
+- [x] 4. Envelope codec with 900-byte bound, no truncation (R4.2, R5.2)
+  - [x] 4.1 Property: bounded payload roundtrip
+  - [x] 4.2 Unit: digest mismatch, malformed, version, extra field, bad UUID, self-parent, >2 parents, bad enum
+- [x] 5. QR render/decode; test real PNG pixels at the 900-byte limit (R4.3, R5.1)
+  - [x] 5.1 Bug found: non-integer module scale failed decoding → integer scale 8
+- [x] 6. Revision graph: tips, missing parents, link/cycle checks, diff (R7.1–R7.3, R7.5)
+- [x] 7. Repository: transactional dedup, collision, rejection leaves store unchanged (R6.1, R6.2)
+  - [x] 7.1 Properties: repeated-import idempotence; tip convergence under permutations; junk rejected without change
+- [x] 8. UI: dashboard, create/edit form, share card, receive with preview, detail/history, conflict resolve, judge guide (R1–R5, R7.4, R9)
+- [x] 9. Offline readiness indicator (SW control + cache check) (R8.2)
+- [x] 10. E2E: two isolated contexts, offline reload, PNG import, duplicate, divergence, resolution, persistence (core gate)
+- [x] 11. E2E: 390px overflow + camera-denied fallback; 1440px screenshots; skip-link keyboard check (R9.1)
+- [x] 12. Agent hook: run unit suite on save of core files (created; firing verification pending next session)
+- [ ] 13. Deploy to HTTPS static host (needs user account)
+- [ ] 14. Physical two-device airplane-mode test (manual)
