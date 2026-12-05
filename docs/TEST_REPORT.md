@@ -1,14 +1,14 @@
 # Test report
 
-Environment: Windows, Node v24.22.0, npm 11.19.1, Playwright 1.49.1 Chromium headless shell 131. Run on 2026-12-04 (UTC).
+Environment: Windows, Node v24.22.0, npm 11.19.1. Initial run 2026-12-04 19:22 UTC (Playwright 1.49); release rerun 2026-12-04 23:50 UTC after security upgrades (zod 4.6.7, Vitest 5.1.2, Playwright 1.65.2).
 
 ## Commands and results
 | Command | Result |
 |---|---|
-| `npm test` (`vitest run`) | **20 passed / 20** (2 files) |
+| `npm test` (`vitest run`) | **21 passed / 21** (2 files; 20 before the Zod advisory regression test was added) |
 | `npm run typecheck` (`tsc --noEmit`) | exit 0 |
-| `npm run build` | built; PWA precache 8 entries (~502 KiB) |
-| `npm run test:e2e` (Playwright vs `vite preview`) | **4 passed / 4** |
+| `npm run build` | built; PWA precache 8 entries (~531 KiB) |
+| `npm run test:e2e` (Playwright vs `vite preview`) | **4 passed / 4**, also with the production CSP applied in preview |
 
 ## Bug found by tests
 `tests/codec.test.ts › decodes a payload at the 900-byte limit` failed at first: QR rendered with `width: 560` gives non-integer pixels per module (113–117 modules), and jsQR returned `null`. Probing showed integer scales (6, 8) decode. Fix: render with `scale: 8` (`src/transfer/qr.ts`). Test now passes.
@@ -40,6 +40,8 @@ Environment: Windows, Node v24.22.0, npm 11.19.1, Playwright 1.49.1 Chromium hea
 - **Not yet verified:** physical two-device airplane-mode test; live camera scanning of a real code (only the denied path is automated); print output on paper; Safari/Firefox; deployed HTTPS URL.
 - Visual check: I reviewed the 390px dashboard and 1440px share screenshots myself. No automated contrast audit was run.
 
-## Dependency audit (`npm audit`, 2026-12-04)
-- Runtime: `zod <4.6.6` high (memory exhaustion validating oversized constrained collections). Mitigation in place: input is bounded to 900 bytes **before** `JSON.parse`/Zod, and arrays are capped (`parentIds` ≤ 2). Fix requires the Zod 4 major; deferred, not auto-upgraded.
-- Dev only (not shipped in `dist/`): vitest/tinypool/@vitest/mocker, playwright <1.55.1, glob/minimatch, workbox-build. These were not upgraded in order to avoid breaking major changes before the deadline.
+## Dependency audit (release, 2026-12-04 23:50 UTC)
+- **GHSA-mrhx-c7xc-m3w5 (zod <4.6.6, high, CWE-770):** collecting validation issues for every failing element of a large array can exhaust memory. Fixed by upgrading to zod 4.6.7. Defence in depth: the payload is limited to 900 bytes before `JSON.parse`, and `parentIds` is capped at 2. Regression test: a 200,000-element invalid array is rejected by the byte bound and by the schema alone, within 5 s.
+- `npm audit --omit=dev`: **0 vulnerabilities**.
+- Dev/build only: 3 moderate findings (glob, minimatch via workbox-build, which runs at build time only). The fix requires changes upstream in vite-plugin-pwa/workbox. Not shipped in `dist/`.
+- Cleared during release: vitest/tinypool critical (Vitest 5.1.2), playwright SSL download high (1.65.2), serialize-javascript high (audit fix → workbox-build 7.4.1).
