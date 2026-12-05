@@ -5,7 +5,7 @@ Record the real app. Use two browser windows with **different profiles** (or a l
 | Time | Show | Say |
 |---|---|---|
 | 0:00–0:20 | Home screen | "Shift crews hand over unfinished work, often where the network is down. Lantern Handoff carries the handover in a QR code." |
-| 0:20–0:45 | Both windows show **Ready offline**; turn network off (DevTools offline or airplane mode); reload both | "Both devices loaded it once. Now there's no network, and it still opens." |
+| 0:20–0:45 | Open https://lantern-handoff.netlify.app in both; both show **Ready offline**; turn network off (DevTools offline or airplane mode). The header turns to night with a moon and bats, and the banner says "The network went dark. The lantern is lit." Reload both | "Both devices loaded it once. Now the network is dark, and it still opens." |
 | 0:45–1:20 | A: Create handover → Save → QR card. B: Receive QR → camera or choose screenshot → preview → Confirm | "The QR is the data: about 600 bytes with a SHA-256 checksum. B checks it, previews it and stores it." |
 | 1:20–1:40 | B: scan the same QR again → **Already received**; reload B | "Scanning twice stores it once. It survives a reload." |
 | 1:40–2:10 | Edit differently on A and B, swap QRs → **Conflict · 2 versions** → Review conflict → choose fields → Save → send merge back to A | "Neither edit is lost. A person picks fields, and the merge links both versions." |

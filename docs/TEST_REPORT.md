@@ -8,7 +8,8 @@ Environment: Windows, Node v24.22.0, npm 11.19.1. Initial run 2026-12-04 19:22 U
 | `npm test` (`vitest run`) | **21 passed / 21** (2 files; 20 before the Zod advisory regression test was added) |
 | `npm run typecheck` (`tsc --noEmit`) | exit 0 |
 | `npm run build` | built; PWA precache 8 entries (~531 KiB) |
-| `npm run test:e2e` (Playwright vs `vite preview`) | **4 passed / 4**, also with the production CSP applied in preview |
+| `npm run test:e2e` (Playwright vs `vite preview`) | **5 passed / 5** with the production CSP applied in preview (2026-12-05 00:30 UTC, commit 15fdc75) |
+| `BASE_URL=https://lantern-handoff.netlify.app npm run test:e2e` | **5 passed / 5 against the live HTTPS site** (2026-12-05 ~00:40 UTC, deploy of 15fdc75) |
 
 ## Bug found by tests
 `tests/codec.test.ts › decodes a payload at the 900-byte limit` failed at first: QR rendered with `width: 560` gives non-integer pixels per module (113–117 modules), and jsQR returned `null`. Probing showed integer scales (6, 8) decode. Fix: render with `scale: 8` (`src/transfer/qr.ts`). Test now passes.
@@ -34,10 +35,17 @@ Environment: Windows, Node v24.22.0, npm 11.19.1. Initial run 2026-12-04 19:22 U
 | R8 offline | E2E: both contexts reach "Ready offline", `setOffline(true)` + reload renders app, data survives offline reload; console/page errors asserted empty |
 | R9 responsive / keyboard | E2E: 390px no horizontal overflow (dashboard + share); first Tab focuses skip link at 1440px; screenshots in `docs/screenshots/` |
 
+## Live production verification (https://lantern-handoff.netlify.app)
+- HTTPS with HSTS. `/`, `sw.js` and `manifest.webmanifest` are served `no-cache`. All 8 precache entries return 200.
+- Headers present: CSP (same-origin only), `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy: camera=(self)`.
+- Network origins requested while loading and using the app: only `lantern-handoff.netlify.app`. No CDN, fonts or telemetry.
+- The full E2E suite passed against the live site: offline readiness, emulated offline reload, QR PNG create and import across two isolated contexts, duplicate suppression, conflict detection and field-level resolution, persistence, the 390px layout, the camera-denied fallback, and the night theme with reduced motion.
+- **Found on live, not locally:** Netlify injects its own badge script (`/.netlify/scripts/hud`, rendered in an `about:srcdoc` iframe) into hosted pages. Our CSP blocks its inline code, and it fails to load offline, which produced console errors. It is not app code and does not affect app behaviour. The E2E console check now ignores only that source; all other console errors still fail the test.
+- Kiroween night mode: `html[data-net]` switches on offline and online; `animation-name` is `twinkle` normally and `none` under `prefers-reduced-motion`.
 ## Scope notes and limits
 - Unit tests use Dexie on **fake-indexeddb** in Node. Real browser IndexedDB is exercised only by the E2E test.
 - Offline = Chromium **emulated** offline (`context.setOffline`), not physical airplane mode.
-- **Not yet verified:** physical two-device airplane-mode test; live camera scanning of a real code (only the denied path is automated); print output on paper; Safari/Firefox; deployed HTTPS URL.
+- **Not yet verified:** physical two-device airplane-mode test; live camera scanning of a real code (only the denied path is automated); print output on paper; Safari/Firefox.
 - Visual check: I reviewed the 390px dashboard and 1440px share screenshots myself. No automated contrast audit was run.
 
 ## Dependency audit (release, 2026-12-04 23:50 UTC)

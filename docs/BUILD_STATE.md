@@ -1,25 +1,23 @@
 # BUILD_STATE
 
-Updated: 2026-12-04 19:30 UTC · Deadline 22:00 UTC · Feature freeze 21:15 UTC
+Updated: 2026-12-05 ~00:45 UTC · Devpost deadline was 2026-12-04 22:00 UTC (passed)
 
 ## Phase
-Release prep. Core gate PASSED locally (offline reload + real QR PNG decode + 1 persisted record + duplicate suppression), conflict resolution PASSED in E2E.
+Released. Live: https://lantern-handoff.netlify.app · Repo: https://github.com/TanChao12/lantern-handoff
 
 ## Acceptance completed
-R1–R9 P0, plus R10 P1 (backup, print, PNG download, camera scan, demo seed, clear-all). See docs/TEST_REPORT.md.
+R1–R10 plus Kiroween night mode. See docs/TEST_REPORT.md.
 
 ## Checks
-- `npm test` 20/20 · `npm run typecheck` ok · `npm run build` ok · `npm run test:e2e` 4/4
+- `npm test` 21/21 · typecheck ok · build ok · `npm run test:e2e` 5/5 local · 5/5 against live (`BASE_URL=...`)
+- `npm audit --omit=dev`: 0. Dev: 3 moderate (build-time glob/minimatch via workbox-build)
 - Failing: none
 
-## Blockers (need user)
-- No deploy CLI or GitHub CLI and no credentials in this environment → manual push and deploy (docs/SUBMISSION_CHECKLIST.md)
-- Physical two-device test, video, Devpost: manual
-
-## Unverified
-- Agent hook firing (activates next session)
-- Kiro recognition of the project skills
-- Live camera scan of a real code; Safari/Firefox; print on paper
+## Unverified / manual
+- Physical two-device airplane-mode test and live camera scan
+- Agent hook firing and Kiro skill recognition (need a new Kiro session)
+- Safari/Firefox, print on paper
+- Video, Devpost submission (deadline passed: check if Devpost still accepts it)
 
 ## Next action
-User: push to GitHub, deploy dist/, test on the HTTPS URL, record the video, submit.
+User: record the video (docs/DEMO_SCRIPT.md), then check Devpost.

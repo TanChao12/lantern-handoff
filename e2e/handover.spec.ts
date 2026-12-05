@@ -10,7 +10,10 @@ async function prime(browser: Browser) {
   const page = await ctx.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && errors.push(`${m.text()} @ ${m.location().url}`));
+  // Netlify injects a badge script (/.netlify/scripts/hud, rendered in an about:srcdoc iframe) into hosted pages.
+  // It is not part of the app; our CSP blocks its inline code and it cannot load offline. Ignore only that source.
+  const hostInjected = (url: string) => url.includes('/.netlify/scripts/hud') || url === 'about:srcdoc';
+  page.on('console', (m) => m.type() === 'error' && !hostInjected(m.location().url) && errors.push(`${m.text()} @ ${m.location().url}`));
   await page.goto('/');
   // SW installs on first load; page becomes controlled via clientsClaim.
   await expect(page.getByTestId('offline-ready')).toHaveText('Ready offline', { timeout: 30_000 });

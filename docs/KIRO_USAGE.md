@@ -15,6 +15,12 @@ Everything below happened in one Kiro IDE agent session (model: Claude Opus via 
 | 19:23 | Reviewed real screenshots (390px, 1440px). No layout fix needed. |
 | 19:23–19:30 | Checked Taste Skill upstream (reviewed, not installed; see `SKILLS.md`). Created agent hook, specs, steering, six skills and docs. Ran `npm audit` and recorded the decision not to force-upgrade. Clean `npm ci` followed by typecheck, build, unit tests (20/20) and E2E (4/4) all passed. First commit. |
 
+| 23:36–23:53 | Release audit: investigated GHSA-mrhx-c7xc-m3w5 (zod), upgraded to zod 4.6.7 with no code changes, and added a regression test. Upgraded Playwright to 1.65 and Vitest to 5 and ran `npm audit fix`; production dependencies now show 0 vulnerabilities. Added `netlify.toml` with a strict CSP and mirrored it in `vite preview`. 21 unit + 4 E2E pass. |
+| 23:54 | Noticed the deadline (22:00 UTC) had passed during release work and reported it to the user. |
+| 00:00–00:10 | Netlify setup following https://netlify.ai: CLI login ticket approved by the user, `netlify init` (skills went to `.agents/`, which is gitignored as third-party), Netlify MCP server added to `.kiro/settings/mcp.json`, linked to the existing Git-connected project. |
+| 00:13–00:35 | At the user's request, added a Kiroween night mode on offline (CSS-only, decorative, reduced-motion safe, aria-live banner). One visual fix after reviewing the screenshot: shrank the sky to the header height and made the night hero button amber. E2E 5/5. |
+| 00:35–00:45 | Ran the E2E suite against the live site and found Netlify's injected badge script logging CSP and offline errors. Scoped the console filter to that source only. Live 5/5. |
+
 ## Spec-driven development
 `.kiro/specs/lantern-handoff/` holds `requirements.md` (EARS, IDs R1–R10), `design.md` (boundaries plus ADR-lite decisions) and `tasks.md` (checked off). The requirements were set by my brief. Kiro turned them into invariants, and those invariants were written as property tests: canonical key-order invariance, roundtrip, idempotent import, tip convergence under permutations, and rejection leaving the store unchanged. Honest note: under deadline pressure the spec files were written alongside the code rather than strictly before it.
 

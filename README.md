@@ -6,6 +6,10 @@ A local-first shift handover tool for event crews and facilities teams. Device A
 
 Kiroween 2026 · Frankenstein category: offline PWA + optical data transfer + an immutable revision graph.
 
+**Live:** https://lantern-handoff.netlify.app · **Source:** https://github.com/TanChao12/lantern-handoff
+
+![Handover card](docs/screenshots/desktop-1440-share.png)
+
 ## What works (each item is tested, see `docs/TEST_REPORT.md`)
 - Create and update tasks (title, notes, location, priority, status, operator alias, shift) with validation that keeps your input.
 - Every update is a new immutable revision linked to its parent(s). Full history view.
@@ -15,6 +19,8 @@ Kiroween 2026 · Frankenstein category: offline PWA + optical data transfer + an
 - Conflict detection from graph tips, side-by-side field comparison, merge revision with both parents. Out-of-order arrival flagged as incomplete history. Cycles and cross-task links are rejected.
 - Offline: service worker precaches everything; "Ready offline" appears only when the worker controls the page and the shell is cached.
 - JSON backup export (not encrypted), fictional demo task, clear-all with confirm, in-app judge guide.
+- Kiroween night mode: when the browser goes offline, the header turns to night (moon, stars, bats, a lit jack-o'-lantern) and a banner says the app keeps working. It is decorative, and reduced-motion settings turn it off.
+- Served from Netlify with a strict same-origin Content Security Policy. The app makes no third-party requests.
 
 ## Architecture
 ```
@@ -34,10 +40,10 @@ npm run build        # typecheck + production build with service worker
 npm run preview      # serve dist at http://localhost:4173
 npx playwright install chromium && npm run test:e2e   # two-context offline E2E
 ```
-Camera and service workers need HTTPS (or `localhost`). Deploy `dist/` to any static HTTPS host.
+Camera and service workers need HTTPS (or `localhost`). Netlify deploys from `netlify.toml` on every push to `main`. `BASE_URL=https://lantern-handoff.netlify.app npm run test:e2e` runs the E2E suite against production.
 
 ## Two-device judge test
-1. Open the deployed URL on two phones/laptops (or two browser profiles) **while online**. Wait for **Ready offline**.
+1. Open https://lantern-handoff.netlify.app on two phones/laptops (or two browser profiles) **while online**. Wait for **Ready offline**.
 2. Turn on airplane mode. Reload: the app still opens.
 3. Device A: **Create handover** → Save. The QR card appears.
 4. Device B: **Receive QR** → **Scan with camera** (or choose a photo/screenshot) → Confirm.
