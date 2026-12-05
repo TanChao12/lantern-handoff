@@ -160,3 +160,61 @@ textarea { resize: vertical; }
   .share .card-print { grid-template-columns: 1fr 1fr; break-inside: avoid; }
   .qr { max-width: 9cm; }
 }
+
+/* ---------- Day / night theme (follows browser connectivity flag; decorative) ---------- */
+:root { --page-bg: var(--ivory); --page-ink: var(--ink); --page-muted: var(--muted); --sky-top: #19252f; --sky-bottom: #3a3a3c; }
+html[data-net='offline'] { --page-bg: #0e161d; --page-ink: #f5f2e9; --page-muted: #c3cbd1; --sky-top: #05080c; --sky-bottom: #101820; }
+body { background: var(--page-bg); color: var(--page-ink); transition: background-color 1.2s ease, color 1.2s ease; }
+.panel { color: var(--ink); }
+.hero .muted, .storage-note { color: var(--page-muted); }
+html[data-net='offline'] .panel.subtle { background: var(--paper); }
+html[data-net='offline'] .storage-note .btn-link { color: var(--amber); }
+
+.topbar { position: relative; overflow: hidden; isolation: isolate; background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom)); min-height: 64px; transition: background 1.2s ease; }
+.topbar > :not(.sky) { position: relative; z-index: 1; }
+.sky { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.sky * { transition: opacity 1.2s ease, transform 1.6s cubic-bezier(.2,.7,.2,1); }
+.sky-stars circle { opacity: 0; }
+.sky-moon { opacity: 0; transform: translateY(60px); }
+.sky-sun { opacity: .85; transform: translateY(0); }
+.sky-bats { opacity: 0; }
+.pumpkin-face { opacity: .25; }
+.sky-skyline, .sky-pumpkin ellipse, .sky-pumpkin rect { opacity: .9; }
+
+html[data-net='offline'] .sky-stars circle { opacity: .9; animation: twinkle 3.2s ease-in-out infinite; }
+html[data-net='offline'] .sky-moon { opacity: 1; transform: translateY(0); }
+html[data-net='offline'] .sky-sun { opacity: 0; transform: translateY(50px); }
+html[data-net='offline'] .sky-bats { opacity: 1; }
+html[data-net='offline'] .bat { animation: bat-fly 7s linear 0.4s 1 both; }
+html[data-net='offline'] .bat-2 { animation-duration: 8.5s; animation-delay: 1.1s; }
+html[data-net='offline'] .bat-3 { animation-duration: 10s; animation-delay: 1.8s; }
+html[data-net='offline'] .pumpkin-face { opacity: 1; animation: flicker 2.6s ease-in-out infinite; }
+html[data-net='offline'] .brand-mark { animation: lantern-glow 2.8s ease-in-out infinite; }
+.brand-mark { display: inline-flex; border-radius: 50%; }
+
+@keyframes twinkle { 0%, 100% { opacity: .9; } 50% { opacity: .25; } }
+@keyframes bat-fly {
+  0% { transform: translate(-40px, 10px); opacity: 0; }
+  8% { opacity: 1; }
+  25% { transform: translate(360px, -6px); }
+  50% { transform: translate(720px, 12px); }
+  75% { transform: translate(1080px, -4px); }
+  92% { opacity: 1; }
+  100% { transform: translate(1500px, 6px); opacity: 0; }
+}
+@keyframes flicker { 0%, 100% { opacity: 1; } 40% { opacity: .7; } 45% { opacity: .95; } 70% { opacity: .8; } }
+@keyframes lantern-glow { 0%, 100% { filter: drop-shadow(0 0 3px rgba(242,184,91,.55)); } 50% { filter: drop-shadow(0 0 9px rgba(242,184,91,.95)); } }
+
+.net-note-slot { padding-top: 0; padding-bottom: 0; }
+.net-note { margin: var(--s3) 0 0; padding: var(--s3) var(--s4); border-radius: var(--r); border: 1px solid; animation: note-in .6s ease-out both; }
+.net-note strong { margin-right: var(--s1); }
+.net-note-night { background: #17222c; border-color: #3c4a56; color: #f5f2e9; }
+.net-note-night strong { color: var(--amber); }
+.net-note-day { background: var(--ok-bg); border-color: var(--ok); color: var(--ink); }
+@keyframes note-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* Night: primary actions sitting on the dark page switch to amber so they stay visible. */
+html[data-net='offline'] .hero .btn-primary { background: var(--amber); color: var(--ink); border-color: var(--amber); }
+html[data-net='offline'] .hero .btn-primary:hover { background: #f6c97f; }
+html[data-net='offline'] .hero .btn:not(.btn-primary):not(.btn-warn) { border-color: var(--ivory); }
+html[data-net='offline'] .sky-skyline, html[data-net='offline'] .sky-pumpkin ellipse, html[data-net='offline'] .sky-pumpkin rect { fill: #24323e; }

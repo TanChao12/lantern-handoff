@@ -10,7 +10,7 @@ async function prime(browser: Browser) {
   const page = await ctx.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('console', (m) => m.type() === 'error' && errors.push(`${m.text()} @ ${m.location().url}`));
   await page.goto('/');
   // SW installs on first load; page becomes controlled via clientsClaim.
   await expect(page.getByTestId('offline-ready')).toHaveText('Ready offline', { timeout: 30_000 });
@@ -53,6 +53,9 @@ test('offline optical handover: create, transfer, dedup, conflict, resolve, pers
     await d.page.reload();
     await expect(d.page.getByRole('heading', { name: /network doesn’t/ })).toBeVisible();
     await expect(d.page.getByText('Network: offline')).toBeVisible();
+    // Kiroween night theme follows the connectivity flag (decorative, text banner carries the meaning).
+    await expect(d.page.locator('html')).toHaveAttribute('data-net', 'offline');
+    await expect(d.page.getByTestId('net-note')).toContainText('The network went dark');
   }
 
   // A creates a task.
@@ -165,6 +168,24 @@ test('mobile 390px has no horizontal overflow and camera denial falls back', asy
   await page.getByRole('button', { name: 'Receive QR' }).click();
   await page.getByRole('button', { name: 'Scan with camera' }).click();
   await expect(page.getByText(/Camera (unavailable|is not available)/)).toBeVisible();
+  await ctx.close();
+});
+
+test('night theme animates on offline, day returns online, reduced motion stops animation', async ({ browser }) => {
+  const { ctx, page } = await prime(browser);
+  await expect(page.locator('html')).toHaveAttribute('data-net', 'online');
+  await ctx.setOffline(true);
+  await expect(page.locator('html')).toHaveAttribute('data-net', 'offline');
+  await expect(page.getByTestId('net-note')).toContainText('The network went dark');
+  const anim = () => page.locator('.sky-stars circle').first().evaluate((el) => getComputedStyle(el).animationName);
+  expect(await anim()).toBe('twinkle');
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'docs/screenshots/desktop-night-offline.png' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await anim()).toBe('none');
+  await ctx.setOffline(false);
+  await expect(page.locator('html')).toHaveAttribute('data-net', 'online');
+  await expect(page.getByTestId('net-note')).toContainText('Network is back');
   await ctx.close();
 });
 

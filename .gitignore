@@ -10,3 +10,7 @@ playwright-report/
 *.tsbuildinfo
 release.log
 nl.txt
+
+# Local Netlify folder
+.netlify
+.agents/

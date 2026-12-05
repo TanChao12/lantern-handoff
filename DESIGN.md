@@ -14,6 +14,12 @@ Quiet confidence during an outage. A light paper workspace under a dark ink head
 | radius | 8px | all surfaces |
 | type | system UI stack; mono for eyebrow labels | no web fonts |
 
+## Kiroween night mode
+- When the browser reports offline, `html[data-net=offline]` turns the page to night: the header sky fades from sun to moon, stars twinkle, three bats cross once, a jack-o'-lantern lights at the event site skyline, and the brand lantern glows. The page background goes ink-dark while panels stay paper-light for readability. Hero primary buttons switch to amber.
+- A text banner states what changed ("The network went dark. The lantern is lit." / "Network is back.") in an `aria-live` region. The animation never carries meaning by itself.
+- Online returns to day. The connectivity flag is advisory; "Ready offline" still comes only from the service worker and cache check.
+- `prefers-reduced-motion: reduce` stops every animation (verified in E2E).
+
 ## Layout
 - Top bar: brand (home), "Ready offline" state, advisory network flag, Judge guide.
 - Home: one-line promise, then the next action: **Create handover**, **Receive QR**, **Review conflicts (n)** only when n > 0. Below that: task list with search, status filter and derived counts. Device data actions last.
@@ -32,5 +38,5 @@ Quiet confidence during an outage. A light paper workspace under a dark ink head
 - [x] First Tab reaches "Skip to content"; focus ring 3px blue
 - [x] Buttons ≥44px tall (36px for secondary small buttons in dense rows)
 - [x] Camera-denied → readable fallback message
-- [x] `prefers-reduced-motion` honoured (no motion used)
+- [x] `prefers-reduced-motion` honoured: night-mode animations stop (E2E checks computed `animation-name: none`)
 - [ ] Formal contrast audit tool not run; colours chosen for ≥4.5:1 text on their backgrounds

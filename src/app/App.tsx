@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { NightSky } from '../components/NightSky';
 import { repo, useOfflineReadiness, useTasks } from './store';
 import { displaySnapshot, newRevision, type TaskState } from '../domain/revisionGraph';
 import { STATUSES, type Revision, type Snapshot, type Status } from '../domain/schema';
@@ -33,6 +34,22 @@ export function App() {
   const { tasks, error, refresh } = useTasks();
   const ready = useOfflineReadiness();
   const [view, setView] = useState<View>({ name: 'home' });
+  const [netNote, setNetNote] = useState<'offline' | 'online' | null>(null);
+  const firstNet = useRef(true);
+  // Theme follows the advisory connectivity flag: night when offline. Decorative only.
+  useEffect(() => {
+    document.documentElement.dataset.net = ready.online ? 'online' : 'offline';
+    if (firstNet.current) {
+      firstNet.current = false;
+      if (!ready.online) setNetNote('offline');
+      return;
+    }
+    setNetNote(ready.online ? 'online' : 'offline');
+    if (ready.online) {
+      const t = window.setTimeout(() => setNetNote(null), 6000);
+      return () => window.clearTimeout(t);
+    }
+  }, [ready.online]);
   const go = (v: View) => {
     setView(v);
     window.scrollTo({ top: 0 });
@@ -93,8 +110,9 @@ export function App() {
     <div className="app">
       <a href="#main" className="skip">Skip to content</a>
       <header className="topbar no-print">
+        <NightSky />
         <button className="brand" onClick={() => go({ name: 'home' })} aria-label="Lantern Handoff home">
-          <LanternMark /> <span>Lantern Handoff</span>
+          <span className="brand-mark"><LanternMark /></span> <span>Lantern Handoff</span>
         </button>
         <div className="readiness" aria-live="polite">
           <span className={`pill pill-${ready.state === 'ready' ? 'ok' : ready.state === 'checking' ? 'muted' : 'warn'}`} data-testid="offline-ready">
@@ -104,6 +122,17 @@ export function App() {
           <button className="btn btn-small btn-ghost" onClick={() => go({ name: 'guide' })}>Judge guide</button>
         </div>
       </header>
+      <div className="wrap no-print net-note-slot" aria-live="polite">
+        {netNote === 'offline' ? (
+          <p className="net-note net-note-night" data-testid="net-note">
+            <strong>The network went dark. The lantern is lit.</strong> Everything here keeps working: create, scan, resolve. Handovers travel by QR.
+          </p>
+        ) : netNote === 'online' ? (
+          <p className="net-note net-note-day" data-testid="net-note">
+            <strong>Network is back.</strong> Nothing needs to sync. Your handovers were already stored on this device.
+          </p>
+        ) : null}
+      </div>
       {error ? <div className="wrap"><Notice tone="error" title="Storage problem">{error}</Notice></div> : null}
       {ready.persisted === false ? (
         <div className="wrap no-print"><p className="storage-note">Browser may clear stored handovers under storage pressure. <button className="btn btn-link" onClick={() => void ready.requestPersist()}>Ask to keep data</button></p></div>
